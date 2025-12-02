@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tariff Code Predictor</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .container { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #results { margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px; display: none; }
+        .prediction { font-size: 1.2em; color: #28a745; font-weight: bold; }
+        .top-3 { margin-top: 10px; }
+        .top-3 li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Tariff Code Predictor</h1>
+    
+    <div class="container">
+        <div class="form-group">
+            <label for="styleInput">Style Number (Try: 1001, 1002, 1003, 1004)</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="styleInput" placeholder="Enter style number">
+                <button onclick="fetchAttributes()">Fetch Attributes</button>
+            </div>
+        </div>
+
+        <hr>
+
+        <div id="attributesForm">
+            <div class="form-group">
+                <label for="item_desc">Item Description</label>
+                <input type="text" id="item_desc">
+            </div>
+            <div class="form-group">
+                <label for="dept_name">Department Name</label>
+                <input type="text" id="dept_name">
+            </div>
+            <div class="form-group">
+                <label for="class_name">Class Name</label>
+                <input type="text" id="class_name">
+            </div>
+            <div class="form-group">
+                <label for="sub_name">Sub Class Name</label>
+                <input type="text" id="sub_name">
+            </div>
+            <div class="form-group">
+                <label for="material">Material</label>
+                <input type="text" id="material">
+            </div>
+            
+            <button onclick="predictTariff()">Predict Tariff Code</button>
+        </div>
+
+        <div id="results">
+            <h3>Prediction Result</h3>
+            <p>Predicted Code: <span id="predictedCode" class="prediction"></span></p>
+            <div class="top-3">
+                <h4>Top 3 Confidence:</h4>
+                <ul id="top3List"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async def fetchAttributes() {
+            const style = document.getElementById('styleInput').value;
+            if (!style) return alert("Please enter a style number");
+
+            try {
+                const response = await fetch(`/attributes/${style}`);
+                if (!response.ok) throw new Error("Style not found");
+                const data = await response.json();
+                
+                document.getElementById('item_desc').value = data.item_desc;
+                document.getElementById('dept_name').value = data.dept_name;
+                document.getElementById('class_name').value = data.class_name;
+                document.getElementById('sub_name').value = data.sub_name;
+                document.getElementById('material').value = data.material;
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async def predictTariff() {
+            const data = {
+                item_desc: document.getElementById('item_desc').value,
+                dept_name: document.getElementById('dept_name').value,
+                class_name: document.getElementById('class_name').value,
+                sub_name: document.getElementById('sub_name').value,
+                material: document.getElementById('material').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('predictedCode').textContent = result.predicted_code;
+                
+                const list = document.getElementById('top3List');
+                list.innerHTML = '';
+                result.top_3.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = `${item.code} (${(item.confidence * 100).toFixed(1)}%)`;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                alert("Prediction failed");
+            }
+        }
+        
+        // Fix for the async function definition syntax error in JS (it's function, not def)
+        // I used python syntax by mistake in the script block above. Correcting it now.
+    </script>
+    <script>
+        // Overwriting the previous script block with correct JS syntax
+        async function fetchAttributes() {
+            const style = document.getElementById('styleInput').value;
+            if (!style) return alert("Please enter a style number");
+
+            try {
+                const response = await fetch(`/attributes/${style}`);
+                if (!response.ok) throw new Error("Style not found");
+                const data = await response.json();
+                
+                document.getElementById('item_desc').value = data.item_desc;
+                document.getElementById('dept_name').value = data.dept_name;
+                document.getElementById('class_name').value = data.class_name;
+                document.getElementById('sub_name').value = data.sub_name;
+                document.getElementById('material').value = data.material;
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function predictTariff() {
+            const data = {
+                item_desc: document.getElementById('item_desc').value,
+                dept_name: document.getElementById('dept_name').value,
+                class_name: document.getElementById('class_name').value,
+                sub_name: document.getElementById('sub_name').value,
+                material: document.getElementById('material').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('predictedCode').textContent = result.predicted_code;
+                
+                const list = document.getElementById('top3List');
+                list.innerHTML = '';
+                result.top_3.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = `${item.code} (${(item.confidence * 100).toFixed(1)}%)`;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                alert("Prediction failed");
+            }
+        }
+    </script>
+</body>
+</html>
